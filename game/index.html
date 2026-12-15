@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warteg at Midnight — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #3d2a6d 0%, #191233 55%, #100b26 100%);
+    color: #fff6e8; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 10px 14px 8px;
+  }
+  header { width: 100%; max-width: 1240px; display: flex; align-items: center; gap: 16px; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif; font-size: 30px; letter-spacing: .5px;
+    background: linear-gradient(90deg, #ffd97a, #ff8fab 60%, #7fd4ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    white-space: nowrap;
+  }
+  .tagline { font-size: 13px; color: #cfc4f5; }
+  .hud { margin-left: auto; display: flex; gap: 8px; }
+  .stat {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
+    border-radius: 12px; padding: 5px 14px; text-align: center; min-width: 86px;
+  }
+  .stat b { display: block; font-size: 20px; line-height: 1.05; color: #ffd97a; }
+  .stat span { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: #bdb1ea; }
+  .stat.remain b { color: #ff8fab; font-size: 24px; }
+  #sceneBar {
+    width: 100%; max-width: 1240px; display: flex; align-items: center; gap: 12px;
+    margin: 8px 0 6px;
+  }
+  #sceneName { font-family: Georgia, serif; font-size: 21px; color: #fff; }
+  #sceneSub { font-size: 13px; color: #cfc4f5; font-style: italic; }
+  .levels { margin-left: auto; display: flex; gap: 5px; }
+  .levels button, .modes button, .tool {
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    color: #e9e2ff; background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 5px 12px;
+  }
+  .levels button { width: 32px; height: 32px; padding: 0; border-radius: 50%; }
+  .levels button.on, .modes button.on { background: #ffb84d; color: #2c1e3f; border-color: #ffb84d; }
+  .levels button.done { background: #3fa46a; color: #fff; border-color: #3fa46a; }
+  button:hover { filter: brightness(1.18); }
+  #panels {
+    width: 100%; max-width: 1240px; display: grid;
+    grid-template-columns: 1fr 1fr; gap: 12px; position: relative;
+  }
+  .panel { position: relative; border-radius: 16px; overflow: hidden;
+    border: 3px solid rgba(255,217,122,.55); box-shadow: 0 14px 34px rgba(0,0,0,.5);
+    background: #191233; }
+  .panel canvas { display: block; width: 100%; aspect-ratio: 8 / 5; cursor: crosshair; }
+  .panel .when {
+    position: absolute; top: 8px; left: 10px; z-index: 3;
+    background: rgba(16,11,38,.78); color: #ffd97a; font-weight: 800; font-size: 13px;
+    letter-spacing: 1.4px; padding: 4px 12px; border-radius: 999px;
+    border: 1px solid rgba(255,217,122,.6); pointer-events: none;
+  }
+  .panel.shake { animation: shake .32s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  #banner {
+    position: absolute; inset: 0; z-index: 5; display: none;
+    align-items: center; justify-content: center; background: rgba(16,11,38,.55);
+  }
+  #banner.show { display: flex; }
+  #banner .card {
+    background: linear-gradient(160deg, #fff6e8, #ffe3b3); color: #2c1e3f;
+    border-radius: 20px; padding: 26px 42px; text-align: center;
+    box-shadow: 0 22px 50px rgba(0,0,0,.55); border: 3px solid #ffb84d;
+  }
+  #banner h2 { font-family: Georgia, serif; font-size: 34px; }
+  #banner p { margin: 6px 0 4px; font-size: 16px; }
+  #banner .stars { font-size: 38px; color: #ffb84d; letter-spacing: 6px; text-shadow: 0 2px 0 #c47b12; }
+  #banner button {
+    font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; margin-top: 12px;
+    background: #d94f4f; color: #fff; border: 0; border-radius: 999px; padding: 10px 30px;
+  }
+  footer {
+    width: 100%; max-width: 1240px; display: flex; align-items: center; gap: 10px;
+    margin-top: 9px;
+  }
+  #journal {
+    flex: 1; background: rgba(255,246,232,.96); color: #4a3428; border-radius: 12px;
+    padding: 7px 16px; font-size: 14.5px; min-height: 40px; display: flex; align-items: center;
+    border-left: 6px solid #ffb84d; box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  }
+  #journal b { color: #b3541e; }
+  .modes { display: flex; gap: 5px; }
+  .pips { display: flex; gap: 4px; align-items: center; }
+  .pip { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #ffd97a;
+    background: transparent; }
+  .pip.found { background: #3fa46a; border-color: #3fa46a; }
+  #hearts { font-size: 17px; letter-spacing: 2px; }
+  .keys { font-size: 11.5px; color: #9d8fd6; text-align: center; margin-top: 5px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🐾 Warteg at Midnight</h1>
+    <div class="tagline">Spot the difference · 8 scenes · 64 differences · 1 cat thief</div>
+  </div>
+  <div class="hud">
+    <div class="stat remain"><b id="remain">8</b><span>still hiding</span></div>
+    <div class="stat"><b id="found">0 / 8</b><span>found</span></div>
+    <div class="stat"><b id="score">0</b><span>score</span></div>
+    <div class="stat"><b id="streak">×0</b><span>streak</span></div>
+    <div class="stat"><b id="timer">0:00</b><span>time</span></div>
+    <div class="stat"><b id="hearts">♥♥♥</b><span>lives</span></div>
+  </div>
+</header>
+
+<div id="sceneBar">
+  <div><span id="sceneName"></span> &nbsp;<span id="sceneSub"></span></div>
+  <div class="pips" id="pips"></div>
+  <nav class="levels" id="levels" aria-label="Scenes"></nav>
+</div>
+
+<main id="panels">
+  <section class="panel" id="panelL"><div class="when">BEFORE · 23:59</div><canvas id="cvL" width="800" height="500"></canvas></section>
+  <section class="panel" id="panelR"><div class="when">AFTER · 00:07</div><canvas id="cvR" width="800" height="500"></canvas></section>
+  <div id="banner"><div class="card">
+    <div class="stars" id="bannerStars">★★★</div>
+    <h2 id="bannerTitle">Scene solved!</h2>
+    <p id="bannerText"></p>
+    <button id="bannerBtn">Next scene →</button>
+  </div></div>
+</main>
+
+<footer>
+  <div id="journal"><span><b>Detective journal:</b> <span id="journalText">The cat passed through here minutes ago. Click anything that changed.</span></span></div>
+  <div class="modes" id="modes">
+    <button data-mode="story" class="on">📖 Story</button>
+    <button data-mode="time">⏱ Time attack</button>
+    <button data-mode="zen">🌙 Zen</button>
+  </div>
+  <button class="tool" id="hintBtn">💡 Hint (H)</button>
+  <button class="tool" id="soundBtn">🔊</button>
+</footer>
+<div class="keys">Click either picture · Arrow keys move the magnifier, Enter guesses · H hint · N next scene · 1–8 jump to a scene</div>
+
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
