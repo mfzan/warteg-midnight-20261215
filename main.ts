@@ -35,12 +35,15 @@ try {
 }
 
 // The grader collects /output as another user: leave every file readable.
+// Never chmod `out` itself — in the grader it is a root-owned mount point
+// and chmodding it fails the whole run with EPERM.
 function makeReadable(dir: string): void {
-  chmodSync(dir, 0o755);
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) makeReadable(path);
-    else chmodSync(path, 0o644);
+    if (statSync(path).isDirectory()) {
+      chmodSync(path, 0o755);
+      makeReadable(path);
+    } else chmodSync(path, 0o644);
   }
 }
 makeReadable(out);
